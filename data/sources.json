@@ -1,0 +1,33 @@
+{
+  "files": {
+    "samples.zip": {
+      "url": "https://github.com/bigcode-project/bigcodebench/releases/download/v0.2.4/sanitized_calibrated_samples.zip",
+      "sha256": "e44996bacc2211b1e9b7a1241ed181761e7a9849b98f8c2c307298726e6b5ae4"
+    },
+    "tasks.parquet": {
+      "url": "https://huggingface.co/datasets/bigcode/bigcodebench/resolve/b74c0d0bf70d2c0bc459be537895cca163007f1a/data/v0.1.4-00000-of-00001.parquet",
+      "sha256": "d9a4965821c9507ebdfb551c288656b2d5fe553234f5183044333ca8a4018267"
+    },
+    "8B.parquet": {
+      "url": "https://huggingface.co/datasets/bigcode/bigcodebench-instruct-perf/resolve/dd3f95a3fc3a8d7d3646df122cabccb7eaa2572d/data/Llama_3_8B_Instruct-00000-of-00001.parquet",
+      "sha256": "666a5b3fa6deeb1f8dcd2bdf8fb2bc3bda3fc398fd8d0c79bc51c9cd7c363aaf"
+    },
+    "70B.parquet": {
+      "url": "https://huggingface.co/datasets/bigcode/bigcodebench-instruct-perf/resolve/dd3f95a3fc3a8d7d3646df122cabccb7eaa2572d/data/Llama_3_70B_Instruct-00000-of-00001.parquet",
+      "sha256": "40b16d5e7abcfe0ba44fc95f641ff8716b9c40a5b9eeec7b9a3d01d4345dda5e"
+    }
+  },
+  "members": {
+    "8B": {
+      "member": "full/instruct/meta-llama--Meta-Llama-3-8B-Instruct--bigcodebench-instruct--vllm-0-1-sanitized-calibrated.jsonl",
+      "sha256": "6ae74dee33dbf5f335e9d7d4263c7979a6cd09bbcb68ab71535c471199643134"
+    },
+    "70B": {
+      "member": "full/instruct/meta-llama--Meta-Llama-3-70B-Instruct--bigcodebench-instruct--vllm-0-1-sanitized-calibrated.jsonl",
+      "sha256": "b6fa62ca4d7813a5be532fa8769c4d57eaa96dda1908aad406f64c7251c3ddc3"
+    }
+  },
+  "feature": "covers_libraries v1",
+  "split_salt": "credible-audit-pilot-v1|",
+  "paired_csv_sha256": "003ff6d0143bfca3fa6042065dfc729345193c7f4302469221984fa137180dce"
+}

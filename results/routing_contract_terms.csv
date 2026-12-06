@@ -1,0 +1,9 @@
+offer,public_class,p,rho,s,t_fail,t_pass
+fitted_two_action,0,0.0,,0.0,,
+fitted_two_action,1,0.3482352941176471,0.52,0.0,0.0,0.05
+protected_single_cell,0,0.0,,0.0,,
+protected_single_cell,1,0.6846975059539195,0.52,0.0,0.0,0.05
+fitted_routing,0,0.27753021148036294,0.52,0.0,0.0,0.05000000000000001
+fitted_routing,1,0.32211480362537764,0.52,0.0,0.0,0.05
+strict_routing,0,0.320007552870091,0.525,0.0,0.0,0.05
+strict_routing,1,0.33552870090634435,0.525,0.0,0.0,0.05

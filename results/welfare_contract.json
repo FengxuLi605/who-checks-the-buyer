@@ -1,0 +1,35 @@
+{
+  "public_class_order": [
+    0,
+    1
+  ],
+  "conditional_terms": {
+    "p": [
+      0.0,
+      0.3037954784833899
+    ],
+    "rho": [
+      null,
+      0.5200000000000001
+    ],
+    "s": [
+      0.0,
+      0.009688717826878194
+    ],
+    "t_fail": [
+      null,
+      0.0
+    ],
+    "t_pass": [
+      null,
+      0.049999999999999996
+    ]
+  },
+  "inactive_branches": "null",
+  "V_USD_per_pass": 0.1,
+  "spending_USD_per_1000": 11.624999999999988,
+  "verification_USD_per_1000": 1.1821289658745668,
+  "seller_IC_gap_USD_per_1000": -6.505213034913027e-16,
+  "seller_gain_vs_no_bonus_L_USD_per_1000": 8.592871034125423,
+  "joint_surplus_gain_USD_per_1000": 8.592871034125434
+}

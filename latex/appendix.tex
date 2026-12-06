@@ -1,0 +1,279 @@
+% Compile the standalone technical appendix with latexmk -pdf appendix.tex.
+\documentclass[10pt,letterpaper]{article}
+\usepackage[margin=1.10in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{times,microtype,amsmath,amssymb,booktabs,graphicx}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdftitle={Who Checks the Buyer? Technical Appendix},pdfauthor={Fengxu Li},pdfsubject={Proofs, welfare optimization and model routing}}
+\newcommand{\appendixHeading}{Who Checks the Buyer?\\[2pt]Technical appendix}
+\newcommand{\appConfidenceCitation}{(\href{https://doi.org/10.1093/biomet/26.4.404}{1934})}
+\newcommand{\appBenchmarkCitation}{(\href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/a6a90bcc2aa470c3871b2d39a67d26e8-Abstract-Conference.html}{Zhuo et al., 2025})}
+\newcommand{\appCodeCitation}{(\texttt{contract\_analysis.py})}
+\begin{document}
+\appendix
+\providecommand{\TV}{\operatorname{TV}}
+\providecommand{\ind}{\mathbf{1}}
+\providecommand{\lp}{\langle}
+\providecommand{\rp}{\rangle}
+\providecommand{\tagline}[1]{\medskip\noindent\textbf{#1}\quad}
+\providecommand{\appConfidenceCitation}{\citep{cp}}
+\providecommand{\appBenchmarkCitation}{\citep{bcb}}
+\providecommand{\appCodeCitation}{\citep{code}}
+\numberwithin{equation}{section}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt plus 1pt}
+\raggedbottom
+\pdfbookmark[0]{Technical appendix}{technical-appendix}
+\providecommand{\appendixHeading}{Technical appendix}
+{\Large\bfseries \appendixHeading}\par
+\section{Receipts and the cost-minimizing contract}\label{app:receipts}
+On each order, the seller privately chooses between a large model $H$ and a small model $L$. In the benchmark setup, all orders look identical in expected return when the seller chooses; Section~\ref{app:orders} relaxes this so the seller can screen tasks prior to generation. After delivery, both parties observe the public class $X\in\mathcal X$ while the private deep-test grade $Y\in\{0,1\}$ has joint probabilities $h_{xy}$ under $H$ and $l_{xy}$ under $L$. Write $\Delta_{xy}=h_{xy}-l_{xy}$, marginal class probabilities $\pi_{ax}=\Pr_a(X=x)$, and marginal lift $\Delta\pi_x=\pi_{Hx}-\pi_{Lx}$. Relative to a common base fee covering $L$, choosing $H$ costs the seller $\Delta c>0$ extra and choosing $L$ costs zero, with an outside option of zero.
+
+The contract pays $s_x\in[0,B]$ if untested and $t_{xr}\in[0,B]$ when tested and reported as grade $r$. After delivery, a public lottery assigns a private test with probability $p_x$, independent of $Y$ given $X$. On assigned orders, the buyer pays $d>0$ to run the test solely for payment settlement and files its report before an independent draw audits the receipt with probability $\rho_x$. The buyer bears the audit cost $k$ and cannot interfere with the random draw. A valid receipt proves timely execution of the specified test on the delivered program alongside its true grade. Any missing or mismatched receipt triggers a collectible fine $F\ge0$ paid to a neutral party in addition to the filed bonus. Both parties are risk neutral, and honest testing does not alter the delivered code.
+
+\tagline{Sharp receipt condition.} After testing, reporting the cheaper grade saves at most $|t_{x1}-t_{x0}|$. Skipping the test can save $d$ as well, and an audited omission is caught even when the buyer guessed the true grade correctly. Because any violation on an assigned test faces expected sanction $\rho_x F$, the condition
+\begin{equation}\label{app:eq:receipt}
+\rho_x F\ge d+|t_{x1}-t_{x0}|
+\end{equation}
+deters both deviations---and hence any randomized mixture---on every assigned order. To see necessity, note that a buyer whose pre-test cues predict the costlier grade with certainty realizes the entire saving $d+|t_{x1}-t_{x0}|$ by skipping and reporting the cheaper grade (weaker pre-test signals would allow a smaller fine if known). At equality, honest execution and truthful reporting are weak best responses.
+
+\tagline{Linear program.} Change variables to $z_x=p_x\rho_x$, $u_x=(1-p_x)s_x$, $v_{xy}=p_xt_{xy}$, and $w_{xy}=u_x+v_{xy}$, so $w_{xy}$ represents the total expected bonus in cell $(x,y)$ prior to the testing lottery. Writing $\lp a,w\rp=\sum_{xy}a_{xy}w_{xy}$, the expenditure-minimizing contract solves
+\begin{align*}
+\min\quad &\lp h,w\rp+\sum_x\pi_{Hx}(dp_x+kz_x)\\
+\text{s.t.}\quad &\lp\Delta,w\rp\ge\Delta c,\quad 0\le z_x\le p_x\le1,\\
+ &0\le u_x\le B(1-p_x),\quad 0\le v_{xy}\le Bp_x,\\
+ &Fz_x\ge dp_x+v_{x1}-v_{x0},\quad Fz_x\ge dp_x+v_{x0}-v_{x1}.
+\end{align*}
+Seller IC automatically guarantees participation because choosing $L$ still earns $\lp l,w\rp\ge0$ above cost. The final two constraints multiply \eqref{app:eq:receipt} by $p_x$; dividing by branch probability recovers the underlying payment whenever a branch occurs, while $p_x=0$ forces $z_x=0$ and $v_{xy}=0$. Along the honest path, the buyer pays bonuses, testing expenses, and audit fees, and incurs no fines.
+
+\tagline{The cost of a stronger seller incentive.} Hold the remaining primitives fixed and let $C(g)$ denote minimum buyer outlay for a payment lift of at least $g$. Whenever a contract delivers $I>g>0$, scaling $(p,z,u,v)$ by $g/I$ remains feasible, achieves target $g$, and strictly lowers outlay (since outlay was at least $I$). Hence every optimal schedule meets any positive target with equality. Before imposing the IC cut, feasible contracts form a bounded polytope whose image in $(I,\text{outlay})$ space is the convex hull of finitely many extreme points; its lower boundary traces $C(g)$ across $0\le g\le I_{\rm full}$. Thus $C$ is convex and piecewise linear: raising the incentive target monotonically increases minimum spending until capacity is exhausted.
+
+\newpage
+\section{Proof of Theorem 1: incentive capacity and minimum fines}\label{app:capacity}
+Write $t_+=\max(t,0)$, and for distributions $P,Q$ on a finite space write $\TV(P,Q)=\tfrac12\sum_i|P_i-Q_i|=\sum_i(P_i-Q_i)_+$. Define $T_X=\TV(\pi_H,\pi_L)$, $T_{XY}=\TV(h,l)$, $D=\max_{xy}(\Delta_{xy})_+$, and the effective bonus spread $b=\min\{B,(F-d)_+\}$. By the triangle inequality, marginalizing over $Y$ yields $T_X\le T_{XY}$. Incentive capacity is the largest expected payment lift $\lp\Delta,w\rp$ achievable before subtracting $\Delta c$.
+
+\tagline{All bounded schedules.} When $F\ge d$, \eqref{app:eq:receipt} and $\rho_x\le1$ confine any tested pair $(t_{x0},t_{x1})$ to $[0,B]^2$ with spread at most $b$, while untested payments $s_x$ are constant across grades. Their lottery mixture $w_x=(w_{x0},w_{x1})$ therefore lies in $[0,B]^2$ with spread at most $b$ as well. Conversely, always testing and auditing ($p_x=\rho_x=1$) implements any such target $w$, even at $F=d$, so randomizing tests cannot expand incentive capacity (though full testing need not minimize buyer cost).
+
+Given any admissible pair $w_x$, separate out a grade-invariant public floor $a_x=(\max_y w_{xy}-b)_+$ and residual $r_{xy}=w_{xy}-a_x$. From $0\le w_{xy}\le B$ and $|w_{x1}-w_{x0}|\le b$, we obtain $a_x\le\min_y w_{xy}$, $0\le a_x\le B-b$, and $0\le r_{xy}\le b$; conversely any $a_x\in[0,B-b]$ and $r_{xy}\in[0,b]$ combine into an admissible $w_{xy}=a_x+r_{xy}$ (applying the same split to tested payments directly). Thus
+\[
+\lp\Delta,w\rp=\sum_x\Delta\pi_x a_x+\sum_{xy}\Delta_{xy}r_{xy}
+\le (B-b)T_X+bT_{XY}.
+\]
+Both terms reach their upper bounds simultaneously at $a_x=(B-b)\ind\{\Delta\pi_x>0\}$ and $r_{xy}=b\ind\{\Delta_{xy}>0\}$. Whenever $\Delta_{x1}>0>\Delta_{x0}$ and $\Delta\pi_x>0$, for instance, this schedule pays $B$ on a pass and $B-b$ on a failure---rewarding arrival in a promising public class even when a modest fine limits the grade spread.
+
+When $F<d$, setting any $p_x>0$ violates \eqref{app:eq:receipt}; the best schedule skips all testing and sets $s_x=B\ind\{\Delta\pi_x>0\}$, attaining $BT_X$. When $F=d>0$, any assigned test forces $\rho_x=1$ and equal payments across grades ($t_{x1}=t_{x0}$). In both boundary cases $b=0$, so the capacity formula still holds.
+
+Without third-party audits, skipping an assigned test and reporting the cheaper grade saves $d>0$ and never increases payments on either true grade. Honest behavior therefore precludes positive testing ($p_x=0$), leaving only public-class pricing with capacity $BT_X$. Receipt verification adds exactly $b(T_{XY}-T_X)$ in capacity. Absent a cap $B$, public pricing alone covers $\Delta c$ whenever $T_X>0$ via a bonus of $\Delta c/T_X$ on favored public classes ($5.2857$ cents on our design sample), whereas a flat bonus provides zero incentive.
+
+\tagline{Single qualifying cell.} All untested bonuses and all tested payments outside the designated cell are zero. Only the tested cell $e=(x,y)$ may pay a positive bonus $t$. Its grade spread equals $t$, forcing $0\le t\le b$ whenever testing is credible, so its payment lift is $p_x t\Delta_e\le bD$. Whenever $bD>0$, testing that cell's class with certainty, setting $t=b$, and auditing with rate $(d+b)/F\le1$ achieves $bD$; otherwise zero payments give zero. Across both families, capacity below $\Delta c$ precludes seller IC, whereas capacity at least $\Delta c$ yields an attaining schedule satisfying both IC and participation (including ties).
+
+\tagline{Inverting capacity.} Inverting the full-schedule capacity formula gives the smallest supporting fine:
+\[
+F_{\rm full}=\begin{cases}
+0 & \Delta c\le BT_X,\\
+d+(\Delta c-BT_X)/(T_{XY}-T_X) & BT_X<\Delta c\le BT_{XY},\\
++\infty & \Delta c>BT_{XY}.
+\end{cases}
+\]
+Division by $T_{XY}-T_X$ occurs only in the intermediate regime, where $BT_X<\Delta c\le BT_{XY}$ guarantees a strictly positive denominator. For a single tested cell, the minimum fine is $F_{\rm single}=d+\Delta c/D$ whenever $BD\ge\Delta c>0$, and $+\infty$ otherwise (notably when $D=0$ or $B=0$). Because the audit cost $k$ appears only in the objective, higher values of $k$ can raise minimum buyer spending without altering feasibility: the optimum equals the lower envelope of affine costs across finitely many feasible vertices with nonnegative slopes $\sum_x\pi_{Hx}z_x$, and is therefore nondecreasing, concave, and piecewise linear in $k$.
+
+\newpage
+\section{Proof of Theorem 2: issuing a contract from a paired sample}\label{app:certificate}
+Fix $K=2|\mathcal X|$ candidate cells before observing $n$ i.i.d.\ paired tasks. For each cell $e$, define discordant probabilities $q^+_e=\Pr(H\text{ qualifies},L\text{ does not})$ and $q^-_e=\Pr(L\text{ qualifies},H\text{ does not})$. Tasks where both models land in $e$ cancel in difference, leaving $\Delta_e=q_e^+-q_e^-$. Write $N_e^+$ and $N_e^-$ for the corresponding sample counts. Regardless of dependence between $H$ and $L$ on the same task, each marginal count $N_e^+$ and $N_e^-$ follows a binomial distribution.
+
+Set $\gamma=\alpha/(2K)$ and write $Q_a(r,s)$ for the $a$-quantile of a $\mathrm{Beta}(r,s)$ distribution. The exact one-sided Clopper--Pearson binomial bounds \appConfidenceCitation{} for $m$ successes in $n$ trials are
+\[
+\ell(m)=\begin{cases}0&m=0,\\Q_{\gamma}(m,n-m+1)&m>0,\end{cases}
+\qquad U(m)=\begin{cases}1&m=n,\\Q_{1-\gamma}(m+1,n-m)&m<n.\end{cases}
+\]
+By binomial tail inversion, each bound guarantees at least $1-\gamma$ one-sided marginal coverage. Setting $L_e=\ell(N_e^+)-U(N_e^-)$, a union bound ensures that all $2K$ true probabilities lie on the conservative side of their bounds simultaneously with probability at least $1-\alpha$. On that event, $\Delta_e\ge L_e$ holds uniformly across every cell, with no independence across bounds or cells required.
+
+Under Theorem~2's selection rule, abstain if $b=0$; otherwise retain all cells with $L_e>0$ and $p_e=\Delta c/(bL_e)\le1$. Each retained candidate tests its public class $x$ at rate $p_e$, pays $b$ solely in cell $e$, and audits a fraction $\rho=(d+b)/F\le1$ of assigned tests (guaranteed since $b>0$ implies $F>d$). If no cell qualifies, abstain; otherwise issue the retained rule minimizing estimated spending $p_e\{b\widehat h_e+\widehat\pi_{Hx}(d+k\rho)\}$, breaking ties by fixed cell order. On the good simultaneous event, any selected contract achieves population seller lift $p_e b\Delta_e\ge p_e bL_e=\Delta c$, while buyer honesty holds by construction. Hence
+\[
+\Pr_{\rm design}\{\text{a contract is issued and population seller IC fails}\}\le\alpha.
+\]
+Choosing the cheapest candidate using estimated spending cannot invalidate simultaneous coverage. Notice that this probability bound is unconditional over repeated design draws (including samples on which the buyer abstains); conditional coverage given issuance would require a separate argument. With $D_{\rm cert}=\max(0,\max_e L_e)$, at the posted fine the rule issues exactly when $bD_{\rm cert}\ge\Delta c$. Some finite fine suffices exactly when $BD_{\rm cert}\ge\Delta c>0$; the minimum such fine is $d+\Delta c/D_{\rm cert}$.
+
+\tagline{Why at most one public class needs a fractional test lottery.} Intuitively, within any single class $x$ described by coordinates $(p,z,u,v_0,v_1)$, any interior testing rate $0<p<1$ is a convex mixture of never testing ($p=0$) and always testing ($p=1$): specifically, $(p,z,u,v_0,v_1)=(1-p)(0,0,u/(1-p),0,0)+p(1,z/p,0,v_0/p,v_1/p)$, with both endpoints satisfying every class-$x$ constraint, and convexity giving the converse. (If no $p=1$ point is feasible, only the $p=0$ slice remains.) Thus any point with $0<p<1$ lies in the interior of a feasible line segment and cannot be an extreme point of the single-class polytope.
+
+Now look at the full LP: it takes the Cartesian product of these per-class polytopes and adds a single linear half-space for seller IC (participation being redundant). Since the problem is feasible and bounded, an optimal vertex exists. Let $G$ be its minimal face in the product polytope, so the vertex lies in the relative interior of $G$. If seller IC is slack at the optimum, $\dim G=0$; if seller IC binds, $\dim G\le1$, because any face of dimension $\ge2$ contains a nonzero tangent direction parallel to the cutting hyperplane, allowing small feasible perturbations in both directions. Since product-face dimensions sum across classes, at most one class can avoid a local vertex---bounding the number of fractional test rates $p_x$ to at most one. Multiple classes may still exhibit fractional audit rates $\rho_x$, though whenever $\pi_{Hx}>0$, $k>0$, and $F>0$, cost minimization pins down $z_x=(dp_x+|v_{x1}-v_{x0}|)/F$ tightly because extra auditing increases spending without relaxing seller IC. The vertex argument uses a single coupling constraint. A second binding seller comparison or a binding buyer budget can cut a higher-dimensional face.
+
+\newpage
+\section{The cost of verification and the value of an additional pass}\label{app:welfare}
+Let $q_a=\Pr_a(Y=1)$, $\Delta q=q_H-q_L$, and $V\ge0$ be the buyer's value per additional functional pass (remembering that the settlement test itself adds no value to the delivered answer). Measure all gains relative to purchasing $L$ at the common base fee with zero bonuses and no testing, treating model-call tariffs, $d$, and $k$ as proxies for real resource costs. These calculations define surplus inside the model; true supplier production costs and buyer pass values $V$ remain unobserved.
+
+For any credible schedule $C$ inducing $H$, let $P(C)=\lp h,w\rp$ denote expected bonuses and $R(C)=\sum_x\pi_{Hx}(dp_x+kz_x)$ denote real verification expenditures. Relative to baseline $L$, the buyer gains $V\Delta q-P(C)-R(C)$ while the seller gains $P(C)-\Delta c$. Adding the two cancels every bonus transfer, and no fines occur on the honest path, leaving incremental joint surplus
+\[
+ \Delta W(C)=V\Delta q-\Delta c-R(C).
+\]
+Let $R^*$ minimize $R(C)$ across all credible schedules inducing $H$ (with $R^*=+\infty$ if none exist). The largest achievable joint surplus over $\{L,H\}$ is then $\max\{0,V\Delta q-\Delta c-R^*\}$. Whenever $\Delta q>0$ and $H$ is feasible, $H$ breaks even socially at $V=(\Delta c+R^*)/\Delta q$; if $\Delta q\le0$, $H$ cannot raise welfare for any $V\ge0$. Under pricing alone, $R=0$, and $H$ is feasible only when $BT_X\ge\Delta c$.
+
+\tagline{A direct check of the design optimum.} Let $m_x=|w_{x1}-w_{x0}|$ be the bonus spread in class $x$. Using design frequencies (all amounts in dollars per order), the four cell lifts yield
+\[
+ \lp\Delta,w\rp \le B(28/800)+(8m_0+57m_1)/800,\qquad
+ R(C)\ge\sum_x\pi_{Hx}\left[\frac{d}{B}+\frac{k}{F}\left(1+\frac{d}{B}\right)\right]m_x.
+\]
+Here the first inequality expands class 0 around its failure payment $w_{00}$ and class 1 around its pass payment $w_{11}$, applying $0\le w_{xy}\le B$ to the remaining terms; the second follows from $m_x\le Bp_x$ and $Fz_x\ge dp_x+m_x$. Because $57/608>8/192$, class 1 supplies more seller incentive per verification dollar beyond the public ceiling. Both bounds hold with equality when we pay $B=\$0.05$ on untested public passes and tested double passes, test only public passes at rate $p_1=(\Delta c-B\,28/800)/(B\,57/800)=8/285$, and check $52\%$ of assigned tests (with $F=\$0.10$). That schedule induces $H$ under the tie convention and achieves $R^*=\$0.000109227$, $P=\$0.03742456$, and $\Delta q=93/800$, yielding a joint break-even value of $1.6854$ cents per extra pass.
+
+\tagline{Who will sign?} At a fixed base fee, a rational buyer participates only if $P(C)+R(C)\le V\Delta q$. Imposing this buyer budget alongside seller IC and honesty inside the resource-minimization LP yields the constrained frontier (since seller IC guarantees $P(C)\ge\Delta c$, any feasible schedule improves weakly on $L$ jointly). The buyer-cost-minimizing $H$ contract first enters the buyer's budget at $V=6.4079$ cents per pass. By contrast, the unconstrained resource minimum above spends \$37.53 per 1,000 orders above base and reaches buyer break-even at $V=32.2871$ cents. At $V=10$ cents, for example, solving the budget-constrained LP gives $R=\$1.1821$ and joint gain \$8.5929 per 1,000 orders. (If an unrestricted, action-independent upfront transfer could be negotiated, any nonnegative joint surplus could be split to satisfy both parties' participation without disturbing incentives; our fixed-base calibration excludes such transfers.)
+
+\tagline{The fixed-base frontier on these design frequencies.} Write $C_B=P+R$, $I=\lp\Delta,w\rp$, $\kappa=d/B+(k/F)(1+d/B)=.1024$, $\eta=.76/.035$, and $\lambda=(.10625\eta-.35)/(.76\kappa)-1=24.14832\ldots$. Writing signed spreads $r_x=w_{x1}-w_{x0}$, the resource lower bound implies
+\begin{align*}
+ C_B+\lambda R-\eta I \ \ge\ &w_{00}+(.0875-.01\eta)r_0+(.35-.10625\eta)r_1\\
+ &+(1+\lambda)\kappa(.24|r_0|+.76|r_1|)\ \ge\ 0 .
+\end{align*}
+In class 0 the coefficient on $|r_0|$ exceeds the magnitude of the signed coefficient, while in class 1 the two match. Both the minimum-outlay contract and the unconstrained minimum-resource contract attain equality with $I=\Delta c$, and convex combinations between them remain LP-feasible. Consequently, for any $V$ between the two buyer thresholds ($6.4079$ and $32.2871$ cents), minimum verification waste subject to buyer participation equals $(\eta\Delta c-V\Delta q)/\lambda$; below that range no credible $H$ offer satisfies the buyer's budget, and above it the unconstrained minimum $R^*$ is attainable.
+
+\newpage
+\section{Model choice across orders and selective buyer reporting}\label{app:orders}
+Assume income, inference costs, and per-order fines add cleanly across requests and model capacity is unconstrained. Begin with a fixed payment schedule $w$ when all orders look identical to the seller prior to generation. If the seller routes each request to $H$ with probability $\lambda$, expected profit per order is
+\[
+ \Pi(\lambda)=\Pi_L+\lambda g,\qquad
+ g=\lp h-l,w\rp-\Delta c .
+\]
+This expression follows by averaging the payoffs of $L$ and $H$, and likewise gives the expected large-model share across a batch whenever earlier outcomes carry no signal about future task returns. When $g>0$, $H$ is strictly optimal on every order; when $g<0$, $L$ is strictly optimal; at exact indifference ($g=0$), any mixture $\lambda\in[0,1]$ is optimal (yielding all-$H$ under our tie convention). Hence a binding incentive constraint by itself cannot pin down an interior large-model share.
+
+\tagline{A task signal before generation.} Suppose next that the seller observes a request signal $T=t$ before picking its model, with conditional distributions $h_t,l_t$ over $(X,Y)$ and conditional extra cost $\Delta c_t$. Even when $T$ is private to the seller and absent from the contract, the seller evaluates $g(t)=\lp h_t-l_t,w\rp-\Delta c_t$ order by order: every best response chooses $H$ when $g(t)>0$ and $L$ when $g(t)<0$. Under our tie-breaking rule, the overall share routed to $H$ is $\Pr\{g(T)\ge0\}$ (without a tie convention, it can fall anywhere between $\Pr\{g(T)>0\}$ and $\Pr\{g(T)\ge0\}$).
+
+As a concrete example, pay a bonus $\beta\le B$ on one tested cell $e$, test its public class with probability $p$, and set an audit rate satisfying $\rho F\ge d+\beta$. With conditional cell lift $\delta_t=h_t(e)-l_t(e)$, the seller's gain is $p\beta\delta_t-\Delta c_t$; if this gain is positive on complex tasks and negative on routine ones, the seller runs $H$ exclusively on complex orders. Note that the test rate $p$ and the share of complex requests play entirely separate roles: our empirical exhibits estimate a single pooled gap, whereas predicting partial adoption requires knowing both the distribution of pre-generation seller signals and their conditional lifts, and welfare comparisons additionally require the buyer's pass value.
+
+\tagline{Additional tiers.} When the seller chooses among a finite menu of model tiers with conditional laws $f_{a,t}$ and costs $c_a(t)$, selecting tier $a^*(t)$ is optimal if and only if
+\[
+ \lp f_{a^*(t),t}-f_{a,t},w\rp\ \ge\ c_{a^*(t)}(t)-c_a(t)
+ \qquad\text{for every alternative }a .
+\]
+A single schedule must satisfy all pairwise comparisons at once. Because pairwise capacity bounds from Theorem~1 may be achieved by incompatible schedules---and Theorem~2 certifies only the specified two-model gap---supporting multiple model tiers requires separate evidence on each tier's outcomes and costs.
+
+\tagline{Cheating on selected tests.} On each tested assignment $i$, write $D_i=|t_{X_i1}-t_{X_i0}|$. Let $S_i$ indicate skipping the test and $M_i$ indicate running the test and then filing a false grade report; these deviations are mutually exclusive and may depend arbitrarily on history or pre-test cues (plus the realized grade under $M_i$), though not on the upcoming audit draw. Relative to honest compliance, expected buyer savings across assigned tests are bounded by
+\[
+ \mathbb E\sum_i\big[S_i(d+D_i-\rho_{X_i}F)+M_i(D_i-\rho_{X_i}F)\big],
+\]
+since skipping saves at most $d+D_i$, post-test lying saves at most $D_i$, and a violation chosen before the audit draw carries expected fine $\rho_{X_i}F$. Under \eqref{app:eq:receipt}, both coefficients are nonpositive. Strict slack in every assigned class renders any deviation strategy with positive probability strictly suboptimal; at equality, skipping can tie under a belief that predicts the more expensive report (or when both payments coincide). A false report after testing still loses at least $d>0$ relative to truth. Positive strict margins in the main LP remove the on-path ties for the covered actions.
+
+\newpage
+\section{Design-sample stress test: a seller that can call both models}\label{app:routing}
+Consider an adaptive seller that first runs 8B on every request, inspects its public quick check $X$, and---before any private grade exists---decides whether to pay full price for a fresh 70B call on the same prompt. Whenever the seller upgrades, the 70B answer replaces the 8B output and is evaluated on its own $(X,Y)$, preventing the seller from double-collecting. Evaluating candidate two-stage policies on our 800 BigCodeBench design pairs tests a hypothetical routing strategy using archived outputs; true field routing remains unobserved.
+
+Under the single-cell contract ($B=\$0.05$ on $(X,Y)=(1,1)$) with private test rate $p$ among public passes, a routing rule $r$ making $u_r$ upgrade calls and delivering $n_r$ qualifying answers earns expected bonus $Bp\,n_r/800$ per order. With tariffs $c_L=\$0.000175$ and $c_H=\$0.002025$, two-stage production costs $c_r=c_L+(u_r/800)c_H$ per order, whereas running 70B directly costs $c_H$ and qualifies on 280 design tasks. Canceling the common base fee yields the incentive constraint favoring direct 70B over rule $r$:
+\[
+ Bp\,(280-n_r)/800 \ \ge\ c_H-c_r .
+\]
+The final column below reports the opposite sign---rule $r$'s expected profit minus direct 70B's---evaluated at the fitted single-model rate $p=\Delta c/[B(85/800)]=.3482352941\ldots$.
+
+\begin{center}\small\setlength{\tabcolsep}{5pt}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Delivery rule & Fresh 70B calls$^{a}$ & Qualifying jobs & Cost (\$/order) & Route gain (\$/1,000)\\
+\midrule
+Direct 70B & 800 & 280 & .002025000 & 0.000\\
+8B only & 0 & 195 & .000175000 & 0.000\\
+Upgrade on quick-check failure & 220 & 233 & .000731875 & $+0.270$\\
+Upgrade on quick-check pass & 580 & 242 & .001643125 & $-0.445$\\
+Always upgrade & 800 & 280 & .002200000 & $-0.175$\\
+\bottomrule
+\end{tabular}
+\end{center}
+{\small $^{a}$ Direct 70B has no preceding 8B call. Each other rule starts with 800 calls to 8B.}
+
+Under the Fitted LP offer ($p=34.82\%$), upgrading selectively after an 8B quick-check failure beats running 70B directly: the seller queries 8B first on every task and escalates $220/800=27.5\%$ of requests to 70B, netting \$0.2702 more per 1,000 orders than direct 70B. Under the Protected cell offer ($p=.6846975\ldots$), by contrast, this route profit difference reverses to $1000[.001293125-p(.05)(47/800)]=-\$0.7182$, keeping direct 70B strictly optimal among these policies on design frequencies.
+
+Requiring direct 70B to beat 8B only, failure-only upgrading, and pass-only upgrading calls for $p\ge.3482352941\ldots$, $p\ge.4402127659\ldots$, and $p\ge.1607894737\ldots$, respectively (while always upgrading reproduces direct-70B deliveries at an extra wasted 8B call per order and adds no constraint on $p$). Because randomized rules cannot improve upon the best pure rule, these four deterministic second-stage mappings span policies using only this one binary cue after a first 8B call. Direct 70B is the additional initial option.
+
+The binding deviation---upgrading only on quick-check failure---forgoes 47 qualifying passes relative to direct 70B, giving the threshold test rate
+\[
+ p_{\min}=
+ \frac{.002025-[.000175+(220/800)(.002025)]}{.05(280-233)/800}
+ =.440212765957\ldots ,
+\]
+or roughly $44.02\%$ ($44.03\%$ when rounded up on a hundredth-of-a-percent grid). Remember that Theorem~2's two-action certificate protects only the comparison against all-8B; guaranteeing direct 70B over adaptive two-stage routing on unseen tasks would require additional confidence bounds covering each routing profit difference and its inference cost.
+
+\tagline{Data and calibration.} Every observation pairs archived small-model and large-model outputs on the same BigCodeBench prompt \appBenchmarkCitation{}. Public checks evaluate syntax, requested function use, and required libraries, while the public archive supplies functional grades treated as private for settlement. The replication suite \appCodeCitation{} joins both runs and prices inference at 1,000 input plus 500 output tokens per call from its bundled tariff inputs, while verification costs and fines enter as calibrated contract parameters.
+
+\newpage
+\section{From archived answers to paired contract evidence}\label{app:empirical-audit}
+We use BigCodeBench-Full Instruct task metadata v0.1.4, sanitized calibrated answers in BigCodeBench release v0.2.4, and the public Instruct performance files for Meta-Llama-3-8B-Instruct and Meta-Llama-3-70B-Instruct. Each upstream file has exactly one row per relevant task in the selected answer or grade dataset. All 1,140 identifiers match across both models and the task metadata. The release manifest records the pinned revisions, archive members and SHA-256 hashes. Regenerating both public signals and joining both grades reproduces the submitted paired file byte for byte. The performance files identify a task and binary status but supply no evaluated-answer digest. The join establishes the published model and task match; it cannot authenticate which bytes the original runner executed.
+
+The public screen parses the answer and requires the named top-level function and a reference in its body to an imported alias for each declared library. These are lexical tests. $Y$ is the released functional grade. The first 800 IDs by salted SHA-256 rank form the original design sample. This deterministic split, the choice of screen, and earlier uses of the holdout have no documented preregistration.
+
+\begin{center}\small
+\textbf{Cell frequencies recomputed from paired records}\\[3pt]
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+Split & $(X,Y)$ & 70B & 8B & 70B only & 8B only & Both & Neither\\\midrule
+Design & (0,0)&122&158&36&72&86&606\\
+ & (0,1)&70&62&36&28&34&702\\
+ & (1,0)&328&385&65&122&263&350\\
+ & (1,1)&280&195&122&37&158&483\\\midrule
+Holdout & (0,0)&56&67&23&34&33&250\\
+ & (0,1)&31&23&17&9&14&300\\
+ & (1,0)&137&166&34&63&103&140\\
+ & (1,1)&116&84&50&18&66&206\\\bottomrule
+\end{tabular}
+\end{center}
+
+\tagline{Frozen contracts.} Inverting the two binomial tails for each of the four cells independently reproduces the beta quantile bounds. For the holdout double-pass cell, the 50 high-only and 18 low-only tasks determine the empirical payment gap. Replaying the original 20,000 paired bootstrap draws (seed 2111127), with fitted terms held fixed, yields 95\% intervals in dollars per 1,000 of $[-1.030623,0.608131]$ and $[-0.238947,2.983159]$ for the fitted and protected offers. These intervals describe uncertainty under paired resampling of this split.
+
+\tagline{Repeated partitions.} We permute whole task pairs 500 times (PCG64 seed 2111204), fit each rule on 800 and evaluate it on the complementary 340. A holdout success means empirical direct-70B profit at least equals direct-8B profit at the frozen terms. The test rate is conditional on a public pass; the buyer bill is per 1,000 design orders at 70B. Entries below are medians with fifth and 95th percentiles across issued rules.
+\begin{center}\small
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Rule & Issues & Holdout successes & Test rate (\%) & Buyer bill (\$)\\\midrule
+Fitted &500/500&256/500&36.1 [31.8, 41.1]&7.65 [6.86, 8.63]\\
+Protected &477/500&466/477&72.9 [58.4, 95.8]&15.46 [12.59, 19.99]\\\bottomrule
+\end{tabular}
+\end{center}
+The protected rule issues less often and pays for more testing when it issues. Repartitioning reuses the same finite task collection. Its conditional holdout success rate measures neither conditional coverage nor population coverage in Theorem~2. A prospective evaluation would fix the screen, contracts and task-sampling scheme before collecting new pairs.
+\newpage
+\section{Contracts with strict incentives and five available policies}\label{app:routing-lp}
+Let $c_r$ and $h_r$ denote the mean call cost and the joint distribution of the delivered $(X,Y)$ under policy $r$. A cascade pays for 8B first, adds a full 70B call if the 8B screen triggers, and delivers only the final answer. Direct 70B never pays for 8B. A schedule $w$ supports direct $H$ against these policies when
+\[
+  \langle h_H-h_r,w\rangle\ge c_H-c_r+\epsilon_S\quad(r\ne H),\qquad
+  Fz_x\ge (d+\epsilon_B)p_x\pm(v_{x1}-v_{x0}).
+\]
+Both signs are required. The objective minimizes buyer spending conditional on $H$. Each seller inequality bounds the difference in profits between $H$ and the alternative. Thus $\epsilon_S>0$ makes $H$ strictly preferable to every listed deviation and to any mixture placing positive probability on one. On an assigned test, the buyer saves at most $d+|t_{x1}-t_{x0}|$ by skipping and at most $|t_{x1}-t_{x0}|$ by misreporting. The expected fine exceeds both savings when $\epsilon_B>0$. The margins govern the specified decisions after acceptance.
+
+\begin{center}\small
+\textbf{Two-action design cost for illustrative incentive margins (\$/1,000 orders)}\\[2pt]
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ &\multicolumn{4}{c}{$\epsilon_S$ as a share of $\Delta c$}\\
+$\epsilon_B$ per assigned test & 0\% & 5\% & 10\% & 20\%\\\midrule
+\$0 & 7.449 & 7.822 & 8.194 & 8.939\\
+\$0.0005 & 7.457 & 7.830 & 8.203 & 8.949\\
+\$0.001 & 7.465 & 7.838 & 8.212 & 8.958\\\bottomrule
+\end{tabular}
+\end{center}
+
+The strict five-policy fit uses $\epsilon_B=\$0.0005$ and $\epsilon_S=0.05\Delta c$. Its cheapest schedule tests 32.00\% of public failures and 33.55\% of public passes, paying five cents on every tested functional pass and auditing 52.5\% of assigned tests. The weak fit tests 27.75\% and 32.21\%, respectively, and audits 52\%. Testing public failures can reward functional successes that the double-pass offer overlooks. The always-upgrade policy delivers the same 70B answer for one extra 8B call, so a common five-policy margin above that call's \$0.000175 cost is infeasible.
+
+\begin{center}\small
+\textbf{Frozen contracts and policy payoffs (\$/1,000 orders)}\\[2pt]
+\begin{tabular}{@{}lrrrrrrr@{}}\toprule
+&\multicolumn{2}{c}{Buyer at $H$} &\multicolumn{5}{c}{Seller profit including the common base fee}\\
+Offer & Bill$^a$ & Verify & Direct $H$ & Direct $L$ & On fail & On pass & Both\\\midrule
+\multicolumn{8}{l}{800 design pairs}\\
+Fitted, two actions &7.449&1.355&4.244&4.244&4.514&3.799&4.069\\
+Protected cell &14.647&2.664&10.132&8.345&9.414&8.888&9.957\\
+Five policies &8.446&1.594&5.001&5.001&5.001&4.826&4.826\\
+Five policies, strict &8.981&1.709&5.422&5.329&5.329&5.247&5.247\\\midrule
+\multicolumn{8}{l}{340 previously examined holdout pairs}\\
+Fitted, two actions &7.267&1.327&4.090&4.302&4.227&3.991&3.915\\
+Protected cell &14.289&2.609&9.830&8.458&8.828&9.285&9.655\\
+Five policies &8.351&1.591&4.910&4.918&4.767&4.886&4.735\\
+Five policies, strict &8.890&1.708&5.333&5.227&5.088&5.297&5.158\\\bottomrule
+\end{tabular}
+\end{center}
+{\small $^a$Buyer spending above the common base fee. On fail and On pass escalate after the 8B screen. Both always runs both models and delivers 70B.}
+
+On design, the weak five-policy contract leaves $H$ tied with direct 8B and failure-triggered escalation. On holdout it favors direct 8B by \$0.008 per 1,000. The strict fit keeps $H$ ahead of all four alternatives, but its smallest holdout lead (\$0.036) is below its design target (\$0.0925). The protected offer also ranks $H$ first on both splits. These are realized rankings on archived pairs under modeled costs. The two-action statistical guarantee does not cover adaptive policy costs or grades. The accompanying tables give the frozen schedules and buyer spending for every policy.
+\newpage
+\section{What the welfare contract buys and which prices matter}\label{app:economic-revision}
+The original five-cent cap and two direct model choices apply here. At $V=\$0.10$, one contract attaining the participation-constrained joint optimum has $p_0=0$ and $p_1=0.30379548$. It audits $52\%$ of assigned tests in class 1. An untested public pass pays \$0.00968872 and a tested double pass pays \$0.05. All other bonuses are zero; the conditional audit rate on the untested class is immaterial. Including bonuses, the bill is \$11.625 per 1,000 orders; \$1.182129 of that total goes to tests and checks. The seller's advantage over $L$ under \emph{these terms} is zero. Relative to buying base-only 8B, seller profit rises by \$8.592871, the buyer breaks even, and the joint gain equals the seller's gain.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{figures/economic_sensitivity.pdf}
+\end{center}
+
+Each row changes one input, keeping the paired outcomes fixed. The dashed line marks an illustrative value of ten cents per additional functional pass. Markers give the minimum value making the 70B upgrade jointly worthwhile with an unrestricted upfront transfer, and privately affordable with the fixed base fee. At either boundary participation is weak. The numerical frontier in Appendix~\ref{app:welfare} and the figure use model tariffs as cost proxies and assume zero verifier setup cost.
+
+The accompanying table runs 24 configurations. We vary the bonus cap (3, 5, 6 cents), fine (0.2 to 20 cents), test cost (0.1 to 1 cent), check cost (0.3 to 4 cents), direct cost gap (\$1.50 to \$6 per 1,000, plus baseline), token lengths (500--2,000 input or 250--1,000 output), and pass value (1.5 to 15 cents). These are illustrative scenarios. Changing token lengths changes the assumed inference bill, holding the distribution of outputs constant.
+
+At 250 output tokens the compute gap falls to \$1.225 per 1,000, within the \$1.75 public ceiling. At 1,000 output tokens the fixed-fee buyer needs 10.74 cents per extra pass. Increasing the receipt cost to four cents also takes entry above ten cents while leaving capacity unchanged. The feasibility formulas hold across calibrations. The public-only shortfall, the auditing decision and the dollar surplus depend on the task frequencies and prices.
+\end{document}

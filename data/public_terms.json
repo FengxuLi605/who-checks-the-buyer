@@ -1,0 +1,29 @@
+{
+  "consulted_on": "2026-11-27",
+  "currency": "USD",
+  "unit": "per million tokens",
+  "vendor": "Replicate",
+  "tariffs": {
+    "8B": {
+      "model": "meta/meta-llama-3-8b-instruct",
+      "input": 0.05,
+      "output": 0.25,
+      "source": "https://replicate.com/meta/meta-llama-3-8b-instruct"
+    },
+    "70B": {
+      "model": "meta/meta-llama-3-70b-instruct",
+      "input": 0.65,
+      "output": 2.75,
+      "source": "https://replicate.com/meta/meta-llama-3-70b-instruct"
+    }
+  },
+  "separate_field_study": {
+    "source": "https://arxiv.org/html/2603.01919v3",
+    "authors": "Zhang, Jiang, Chen, Backes, Shen and Zhang",
+    "version_date": "2026-09-21",
+    "targeted_shadow_api_services": 3,
+    "tested_endpoints": 24,
+    "fingerprint_failures": 11,
+    "scope": "External measurement of model identity. No audit of buyer scoring or of Replicate is implied."
+  }
+}

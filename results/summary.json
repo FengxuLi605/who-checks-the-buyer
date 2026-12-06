@@ -1,0 +1,158 @@
+{
+  "design_tasks": 800,
+  "holdout_tasks": 340,
+  "tariff_scenario": {
+    "input_tokens": 1000,
+    "output_tokens": 500,
+    "billing_USD_per_order": {
+      "8B": 0.000175,
+      "70B": 0.002025
+    },
+    "extra_USD_per_order": 0.0018499999999999999
+  },
+  "contract_assumptions_USD": {
+    "common_base_fee": 0.000175,
+    "bonus_cap": 0.05,
+    "deep_test": 0.002,
+    "receipt_check": 0.006,
+    "fine_per_violation": 0.1
+  },
+  "public_TV": 0.03499999999999995,
+  "joint_TV": 0.11624999999999998,
+  "best_single_cell_gap": 0.10624999999999998,
+  "max_simultaneous_lower_bound": 0.05403846177072261,
+  "minimum_fines_USD_per_violation": {
+    "full": 0.00323076923076926,
+    "single": 0.019411764705882358,
+    "certified_single": 0.03623487529769598
+  },
+  "one_cent_capacity_USD_per_order": {
+    "full": 0.0023999999999999976,
+    "single": 0.0008499999999999998
+  },
+  "posted_terms": {
+    "Cost-minimizing verified": {
+      "p": [
+        0.0,
+        0.3482352941176471
+      ],
+      "rho": [
+        null,
+        0.52
+      ],
+      "s": [
+        0.0,
+        0.0
+      ],
+      "t_fail": [
+        null,
+        0.0
+      ],
+      "t_pass": [
+        null,
+        0.05
+      ]
+    },
+    "Confidence-protected verified": {
+      "p": [
+        0.0,
+        0.6846975059539195
+      ],
+      "rho": [
+        null,
+        0.52
+      ],
+      "s": [
+        0.0,
+        0.0
+      ],
+      "t_fail": [
+        null,
+        0.0
+      ],
+      "t_pass": [
+        null,
+        0.05
+      ]
+    }
+  },
+  "buyer_extra_spending_for_protection_USD_per_1000_design_high": 7.19733046583207,
+  "design_direct_70B": {
+    "qualifying": 280,
+    "low_calls": 0,
+    "high_calls": 800,
+    "bill_USD_per_order": 0.002025
+  },
+  "design_minimum_p_including_routing": 0.4402127659574468,
+  "design_maximum_p_including_routing": 1.0,
+  "bootstrap": {
+    "replicates": 20000,
+    "seed": 2111127,
+    "confidence": 0.95,
+    "method": "fixed-policy paired percentile",
+    "input_granularity": "task pair"
+  },
+  "six_cent_design_comparison": {
+    "bonus_cap_USD": 0.06,
+    "value_per_additional_pass_USD": 0.1,
+    "extra_output_value_USD_per_1000": 11.625000000000004,
+    "public_only": {
+      "terms": {
+        "p": [
+          0.0,
+          0.0
+        ],
+        "rho": [
+          null,
+          null
+        ],
+        "s": [
+          0.0,
+          0.052857142857142804
+        ],
+        "t_fail": [
+          null,
+          null
+        ],
+        "t_pass": [
+          null,
+          null
+        ]
+      },
+      "bonus_transfer_USD_per_1000": 40.17142857142853,
+      "verification_resources_USD_per_1000": 0.0,
+      "buyer_spending_above_base_USD_per_1000": 40.17142857142853,
+      "buyer_gain_over_base_L_USD_per_1000": -28.546428571428528,
+      "joint_gain_over_base_L_USD_per_1000": 9.775000000000004
+    },
+    "audited": {
+      "terms": {
+        "p": [
+          0.0,
+          0.29019607843137263
+        ],
+        "rho": [
+          null,
+          0.6199999999999999
+        ],
+        "s": [
+          0.0,
+          0.0
+        ],
+        "t_fail": [
+          null,
+          0.0
+        ],
+        "t_pass": [
+          null,
+          0.05999999999999999
+        ]
+      },
+      "bonus_transfer_USD_per_1000": 6.094117647058824,
+      "verification_resources_USD_per_1000": 1.261540392156863,
+      "buyer_spending_above_base_USD_per_1000": 7.355658039215688,
+      "buyer_gain_over_base_L_USD_per_1000": 4.269341960784316,
+      "joint_gain_over_base_L_USD_per_1000": 8.513459607843142
+    }
+  }
+}

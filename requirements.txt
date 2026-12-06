@@ -1,0 +1,5 @@
+numpy==1.24.3
+pandas==2.2.3
+scipy==1.15.2
+matplotlib==3.7.1
+pyarrow==11.0.0

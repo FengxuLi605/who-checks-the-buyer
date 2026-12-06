@@ -1,0 +1,5 @@
+x,y,bonus_USD,cap_USD,fine_USD,evidence,qualification_gap,required_test_given_x,required_check_given_test,feasible,feasible_test_rate
+1,1,0.03,0.05,0.1,design_estimate,0.10625,0.5803921568627451,0.32,True,0.5803921568627451
+1,1,0.03,0.05,0.1,simultaneous_lower_bound,0.05403846177072261,1.1411625099231995,0.32,False,
+1,1,0.05,0.05,0.1,design_estimate,0.10625,0.34823529411764703,0.52,True,0.34823529411764703
+1,1,0.05,0.05,0.1,simultaneous_lower_bound,0.05403846177072261,0.6846975059539195,0.52,True,0.6846975059539195

@@ -1,0 +1,172 @@
+% Compile the article with latexmk -pdf main.tex; the companion appendix is appendix.pdf.
+\documentclass{article}
+\PassOptionsToPackage{numbers,sort&compress}{natbib}
+\usepackage[preprint]{neurips_2026}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,booktabs,microtype,graphicx}
+\usepackage[hidelinks]{hyperref}
+% The companion PDF exposes an appendix.<letter> destination for each section.
+\newcommand{\appref}[1]{\href{appendix.pdf\#appendix.#1}{#1}}
+\newcommand{\TV}{\operatorname{TV}}
+\newcommand{\dc}{\Delta c}
+\newcommand{\prf}{\emph{Proof.}\ }
+\newcommand{\eop}{\hfill$\square$}
+\title{Who Checks the Buyer?\\ Credible Bonuses for AI Services}
+\author{Fengxu Li}
+\hypersetup{pdftitle={Who Checks the Buyer? Credible Bonuses for AI Services},
+pdfsubject={Pricing alone, independent verification and welfare in credible AI delegation contracts},pdfauthor={Fengxu Li}}
+\begin{document}
+\maketitle
+\begin{abstract}
+A buyer delegates a task to an AI provider that privately chooses computation and offers a bonus for passing a private test, yet can skip the test or conceal a pass. We characterize the incentives bounded bonuses sustain under random audits of test receipts: the cheapest contract yields weak best responses, while strict incentives cost more. On 800 paired BigCodeBench tasks, the \$7.45 baseline offer per 1,000 orders leaves the provider indifferent between direct 8B and 70B, yet upgrading only after 8B fails a public screen pays strictly more. Deterring all five routing policies costs \$8.45 under weak incentives---narrowly favoring 8B on 340 previously examined pairs---and \$8.98 with strict margins that restore 70B's lead. Verification makes an upgrade affordable under a fixed fee, but lowers joint surplus when public pricing already delivers the upgrade.
+\end{abstract}
+
+\section{The decision after delivery}
+Suppose a retailer hires an AI service to write a function to reconcile sales and refunds. Both can see whether the function is present, but only the retailer can check totals against internal records. More generally, a seller privately chooses computation; both observe a public signal from the output, while the buyer controls a costly private test of quality.
+
+The buyer promises a pass bonus before the seller chooses a model. After delivery, skipping the test saves its cost and concealing a pass saves the bonus, and either looks like failure to the seller. What makes the promise credible enough to justify extra computation?
+
+Adaptive AI contracts use a public signal to target costly evaluation \citep{saig}. Hidden effort motivates performance pay \citep{holm}, but the buyer who administers the contract can also gain by deviating \citep{al}. Finkle studies a principal who can avoid acquiring information or misreport it \citep{finkle}. As in models of auditing \citep{town,border}, a random check can discipline reporting. Here a receipt also shows whether the buyer ran the test on the delivered code.
+
+\paragraph{Game.} Both parties are risk neutral. The buyer may order the small model at cost $c_L$, or post base fee $c_L$, bounded bonuses and two lotteries. The seller declines for zero or privately runs small ($L$) or large ($H$) at cost $c_a$ without task-specific cues. Both observe public class $X=x$, then a public lottery assigns a test with probability $p_x$. The buyer can pay $d>0$ to learn grade $Y$ or skip, then file either grade alone. An independent verifier audits assigned tests---including reported failures---with probability $\rho_x$ at buyer cost $k$.
+
+\paragraph{What is enforceable?} Filed bonuses settle automatically, as under escrow, while the verifier checks an unforgeable receipt binding output, test suite, timing and true grade. Missing or mismatched receipts trigger a collectible fine $F$ to a neutral third party. The buyer values a pass at $V$ net of bonuses, tests, audits and fines, and the seller earns transfers less inference costs. Backward induction requires best responses at every assignment and grade, breaking ties for buyer honesty, seller acceptance and $H$, and buyer adoption.
+
+\newpage
+\section{What can pricing do alone, and what does verification add?}
+Let $h_{xy}$ and $l_{xy}$ be joint probabilities of public class $X$ and private grade $Y$ under $H$ and $L$ across finitely many classes. Write cell lift $\Delta_{xy}=h_{xy}-l_{xy}$, class probability $\pi_{Hx}=\sum_y h_{xy}$, and class lift $\Delta\pi_x=\sum_y\Delta_{xy}$. Since model choice is private, inducing $H$ requires raising expected payment by at least $\dc>0$; ties favor acceptance and $H$.
+
+On class-$x$ orders, the contract pays $s_x\in[0,B]$ if untested and $t_{xy}\in[0,B]$ when tested and filed as $y$. Suppose a pass pays $\beta$ and failure pays zero. With pretest pass probability $q$, skipping and claiming failure saves $d+q\beta$ before sanctions, whereas hiding an observed pass saves $\beta$. Auditing fraction $\rho$ of assigned tests at fine $F$ requires $\rho F\ge d+q\beta$ before testing and $\rho F\ge\beta$ afterward; deterring every cue $q\in[0,1]$ requires $\rho F\ge d+\beta$. In general, honesty holds for every belief if and only if $\rho_x F\ge d+|t_{x1}-t_{x0}|$ per assigned test---tight when the buyer expects the costlier grade, with missing receipts exposing skips even after lucky guesses.
+
+Let $u_x=(1-p_x)s_x$, $v_{xy}=p_x t_{xy}$ and $w_{xy}=u_x+v_{xy}$ denote lottery-weighted bonuses, and $z_x=p_x\rho_x$ the joint test-and-audit probability in class $x$. Writing $\langle a,w\rangle=\sum_{xy}a_{xy}w_{xy}$, the cheapest credible schedule inducing $H$ solves
+\begin{align}
+\min\quad &\langle h,w\rangle+\sum_x\pi_{Hx}(dp_x+kz_x) \nonumber\\
+\text{s.t.}\quad &\langle\Delta,w\rangle\ge\dc,\quad 0\le z_x\le p_x\le1,\quad
+ 0\le u_x\le B(1-p_x),\quad 0\le v_{xy}\le Bp_x,\nonumber\\[-2pt]
+&Fz_x\ge dp_x\pm(v_{x1}-v_{x0})\qquad\text{(both signs).} \label{eq:lp}
+\end{align}
+\emph{Reading the LP.} Program~\eqref{eq:lp} minimizes expected buyer outlay above base under $H$. Seller IC ensures participation since $L$ covers $c_L$. Trusting reports removes the honesty bounds; keeping them with $z_x=0$ and $d>0$ forces $p_x=0$, leaving only public pricing. For $k,F,\pi_{Hx}>0$, extra auditing wastes resources without changing seller incentives, so honesty binds on tested classes. The two-action IC constraint also binds: mixing an overpaying contract toward zero bonuses and tests preserves feasibility at lower cost.
+
+\emph{Strict incentives.} Because equality leaves both parties indifferent, adding $\epsilon_S>0$ to $\dc$ and imposing $Fz_x\ge(d+\epsilon_B)p_x\pm(v_{x1}-v_{x0})$ with $\epsilon_B>0$ makes compliance strict. Skipping then loses $\epsilon_B$ per test, lying loses $d+\epsilon_B$, and the seller strictly prefers $H$ to $L$ by $\epsilon_S$ (over stated actions after acceptance).
+
+\paragraph{Theorem 1 (incentive capacity).}
+For distributions $P,Q$, write $\TV(P,Q)=\tfrac12\sum_i|P_i-Q_i|=\sum_i(P_i-Q_i)_+$ ($a_+=\max(a,0)$). Put $T_X=\TV(\pi_H,\pi_L)$, $T_{XY}=\TV(h,l)$, $D=\max_e(\Delta_e)_+$, and define $b=\min\{B,(F-d)_+\}$ as the effective credible bonus spread. The largest gross payment advantage the seller can receive under all credible schedules, and under a single tested cell, respectively, is
+\begin{equation}
+ I_{\rm full}=(B-b)T_X+bT_{XY},\qquad I_{\rm single}=bD. \label{eq:cap}
+\end{equation}
+Single-cell schedules pay zero on untested deliveries and all other tested cells. Either family weakly implements $H$ if and only if its incentive capacity reaches $\dc$.
+
+Under pricing alone, a flat fee gives zero lift, while paying $B$ on $H$-favored public classes attains $BT_X$. Verification expands capacity by $b(T_{XY}-T_X)$ when the grade further separates the models and the fine supports a positive spread.
+
+\prf When $F\ge d$, tested payments have spread $\le b$ and untested ones ignore $Y$, so $w_x\in[0,B]^2$ has spread $\le b$ (implemented via $p_x=\rho_x=1$). Splitting $w_{xy}=a_x+r_{xy}$ into public floor $a_x=(\max_y w_{xy}-b)_+\in[0,B-b]$ and residual $r_{xy}\in[0,b]$ bounds $\langle\Delta,w\rangle$ by $(B-b)T_X+bT_{XY}$, attained at $a_x=B-b$ where $\Delta\pi_x>0$ and $r_{xy}=b$ where $\Delta_{xy}>0$ (paying $B-b$ even on failure preserves public upside).
+
+A single tested cell yields at most $bD$, attained when positive via $p_x=\rho_x=1$ and bonus $b$ on the peak cell (zero elsewhere when $bD=0$). For $F<d$, $p_x=0$ reduces to public pricing ($BT_X$); at $F=d>0$, any test forces $\rho_x=1$ and $t_{x1}=t_{x0}$. In both cases $b=0$. Comparing maximal lifts against $\dc$ proves the theorem. \eop
+
+\newpage
+\section{What can a buyer promise with finite data?}\label{sec:posting}
+When true outcome probabilities are known, incentive capacity determines whether a credible contract exists. If the public ceiling $BT_X$ falls short while $BT_{XY}\ge\dc$, the smallest fine supporting the full schedule is $d+(\dc-BT_X)/(T_{XY}-T_X)$, whereas a single qualifying cell requires $d+\dc/D$ when $BD\ge\dc$ (Appendix~\appref{B} derives the thresholds and boundary cases). Although the audit fee $k$ raises buyer expenditure, it does not enter the feasibility conditions.
+
+In practice, however, probabilities must be estimated from finite paired tasks before posting terms for future deliveries. Whenever a sample overstates the true improvement from $H$, a test rate calibrated to break even on the sample will fall short in population. Consider a bonus paid solely on a single tested cell $e=(x,y)$. Because pairs where both models land in $e$ or neither does contribute zero expected payment difference, statistical uncertainty reduces cleanly to the discordant pairs where only $H$ or only $L$ qualifies.
+
+\paragraph{Theorem 2 (finite-sample posting).}
+Fix the public screen and $K=2|\mathcal X|$ cells independently of the sample, and observe i.i.d.\ task pairs from a stable target population allowing arbitrary within-pair correlation. Assume costs are known and the seller chooses between direct $H$ and $L$. For each cell $e$, write $q_e^+$ and $q_e^-$ for the probabilities that only $H$ or only $L$ qualifies, with discordant sample counts $N_e^+$ and $N_e^-$. Using one-sided Clopper--Pearson intervals \citep{cp} at tail $\alpha/(2K)$---a lower bound $\ell(N_e^+)$ on $q_e^+$ and an upper bound $U(N_e^-)$ on $q_e^-$---set
+\[
+ L_e=\ell(N_e^+)-U(N_e^-),\qquad p_e=\dc/(bL_e)\ \ \text{when } bL_e>0 .
+\]
+Abstain if $b=0$; otherwise retain cells with $L_e>0$ and $p_e\le1$, testing each candidate's class at rate $p_e$, paying $b$ on cell $e$, and auditing a fraction $\rho=(d+b)/F$ of assigned tests. If no cell qualifies, issue no contract; otherwise post the retained rule minimizing design spending $p_e[b\widehat h_e+\widehat\pi_{Hx}(d+k\rho)]$, breaking ties by fixed cell order. Then
+\begin{equation}
+ \Pr_{\rm design}\{\text{a contract is issued and its population weak seller IC fails}\}\le\alpha. \label{eq:cert}
+\end{equation}
+
+\prf Joint wins and joint losses cancel between paired runs, leaving $\Delta_e=q_e^+-q_e^-$. Because each discordant count is marginally binomial, a union bound over all $2K$ bounds places $\Delta_e\ge L_e$ across every cell simultaneously with probability at least $1-\alpha$. On that good event, any issued offer yields $p_eb\Delta_e\ge p_ebL_e=\dc$. Buyer honesty holds by construction, and $\rho\le1$ follows from $b\le F-d$, so an invalid offer requires failure of this simultaneous event. \eop
+
+\paragraph{A third threshold.}
+Write $D_{\rm cert}=\max(0,\max_e L_e)$ for the peak certified lift. The procedure issues a contract if and only if $bD_{\rm cert}\ge\dc$, requiring minimum fine $F_{\rm cert}=d+\dc/D_{\rm cert}$ when $BD_{\rm cert}\ge\dc>0$ and $+\infty$ otherwise. Notice that \eqref{eq:cert} averages over all design samples---including abstentions---and provides no conditional coverage guarantee given issuance. Likewise, because our empirical benchmark below is a fixed task collection whose splits were examined in earlier exploratory runs, retrospective evaluation cannot establish this population coverage guarantee.
+
+\paragraph{When the seller can route.} A seller can also adopt a cascade: run $L$ first, inspect its public check $X$, and pay for a fresh $H$ call only selectively. Even when direct $H$ outperforms direct $L$, such a cascade can capture most of the available bonuses while skipping expensive $H$ calls on unpromising requests. Writing $h_r$ for the outcome distribution delivered by policy $r$ and $c_r$ for its expected call cost, deterring cascades adds one linear inequality per alternative to the LP:
+\[
+ \langle h_H-h_r,w\rangle\ge c_H-c_r+\epsilon_S .
+\]
+All policies remain subject to the same bonuses and audit rules, and a positive margin $\epsilon_S>0$ makes direct $H$ strictly better than every listed rival and any randomized mixture of them. Because the two-action certificate does not cover these conditional payoffs or routing call costs, we evaluate them directly in Section~\ref{sec:empirical}. Unlike cascades triggered after an 8B output, Appendix~\appref{E} analyzes cues observed \emph{before} generation, where incentive constraints must hold conditional on the seller's signal.
+
+\newpage
+\section{A contract replay on paired coding tasks}\label{sec:empirical}
+A seller earns more from running a larger model only to the extent that quality gains show up in contracted payoffs. To study this on real code generation, we replay our contracts across paired Llama~3 8B and 70B Instruct responses on 1,140 BigCodeBench-Full tasks \citep{bcb}. Public signal $X$ checks syntax, target entry point, and library references, while published functional test outcomes stand in for the buyer's private grade $Y$. We calibrate each contract on 800 design tasks and evaluate its frozen terms on 340 previously examined holdout tasks; archived answers and grades are observed, whereas contracts, audits, and strategic responses are counterfactual.
+
+Using November 27, 2026 Replicate tariffs for 1,000 input and 500 output tokens, 8B costs \$0.000175 and 70B costs \$0.002025 per order, and we assume a five-cent bonus cap, \$0.002 test cost, and \$0.006 audit cost \citep{code}. Appendix~\appref{G} traces raw records and full cell counts.
+
+On the design sample, 608 outputs from 70B and 580 from 8B pass the public screen. A five-cent bonus on the 28 extra passes yields at most \$1.75 per 1,000 orders, below the \$1.85 incremental compute cost. With a ten-cent fine, verified private reports raise that ceiling to \$5.8125 (Theorem~1).
+
+When the bonus requires both a public and a functional pass, 158 tasks qualify under both models. These tasks earn the same expected bonus either way, leaving a difference of
+\[
+ \underbrace{(158+122)}_{\text{70B qualifies}}-\underbrace{(158+37)}_{\text{8B qualifies}}=85.
+\]
+At five cents per tested double pass, 70B breaks even against 8B when the buyer tests $p=\dc/[0.05(85/800)]=34.82\%$ of public passes. The certified lower lift of $0.05403846$ at $\alpha=0.05$ raises the rate to $68.47\%$. Both rules audit $5.2/10=52\%$ of assigned tests. Minimum fines are 0.3231 cents for the general schedule, 1.9412 for a single cell and 3.6235 for the sample-certified cell.
+
+\begin{center}
+\textbf{Exhibit 1. Direct 70B against its best alternative (\$/1,000 orders)}\\[3pt]
+\begin{tabular}{@{}lrrr@{}}\toprule
+ & Buyer spending & \multicolumn{2}{c}{Seller profit advantage of direct 70B}\\
+Contract & Design at 70B & Design & Holdout\\\midrule
+Two-action fitted & 7.449 & $-0.270$ & $-0.211$\\
+Five-policy, weak & 8.446 & 0.000 & $-0.008$\\
+Five-policy, strict & 8.981 & $+0.093$ & $+0.036$\\
+Protected single cell & 14.647 & $+0.175$ & $+0.175$\\\bottomrule
+\end{tabular}
+\end{center}
+Each advantage is direct 70B profit minus the highest profit among its four rivals: direct 8B, or 8B followed by 70B on screen failure, on success, or always. Buyer spending excludes the base fee.
+
+\paragraph{What changes when the seller can route?} Under the \$7.45 fitted offer, a seller who upgrades only after 8B fails the screen pays for 70B on $220/800=27.5\%$ of design tasks. This route delivers 233 double passes against direct 70B's 280. At the fitted test rate, the 47 forgone qualifying answers cost the seller \$1.023 in bonuses per 1,000 orders. Its call costs fall by \$1.293, leaving a profit gain of $\$1.293-\$1.023=\$0.270$. Deterring this route with the same bonus requires testing at least $44.0213\%$ of public passes.
+
+Optimizing against all four rivals assigns tests to both public classes. Direct 70B ties its best design rival under weak incentives and trails 8B on holdout. With margins of \$0.0005 per assigned test for the buyer and $0.05\dc$ per order for the seller, direct 70B leads on both splits, though its smallest holdout lead is below its design margin. The protected offer's closest rival always runs both models. It delivers the same 70B answer for one extra 8B call, which explains both \$0.175 entries (Appendices~\appref{F} and~\appref{H}).
+
+\paragraph{What does the sample support?} The protected offer costs \$14.65, or \$7.20 more per 1,000 design orders. Theorem~2 covers only direct 70B versus direct 8B. On holdout, their double-pass gap is $(116-84)/340$. For direct 70B minus direct 8B, the 95\% intervals from 20,000 paired bootstrap draws are $[-1.03,0.61]$ (fitted) and $[-0.24,2.98]$ (protected), in dollars per 1,000. Across 500 retrospective splits of these same tasks, the fitted rule satisfied weak holdout IC on 256 of 500 issued offers and the protected rule on 466 of 477.
+
+\newpage
+\section{When should the buyer introduce an audit?}\label{sec:welfare}
+With a six-cent cap, public pricing pays 5.286 cents per pass on 608 deliveries for just 28 extra passes. Requiring both checks raises the gap to 85. The buyer tests 29\% of public passes and audits 62\% of assignments, including reported failures, to sustain a six-cent bonus.
+
+{\centering
+\vspace{2pt}
+\textbf{Exhibit 2. Least-cost weak incentives at a six-cent cap (\$/1,000 design orders)}\\[2pt]
+\begin{tabular}{@{}lrr@{}}\toprule
+Contract & Buyer spending above base & Of which tests and audits\\\midrule
+Public bonus only & \$40.17 & \$0.00\\
+Bonus with verified testing & \$7.36 & \$1.26\\\bottomrule
+\end{tabular}\par\vspace{2pt}}
+
+Regardless of screen, 70B adds $350-257=93$ functional passes across the 800 design tasks ($116.25$ per 1,000), worth \$11.625 at ten cents each. The buyer rejects \$40.17 but gains \$4.27 at \$7.36. Paying bonuses $P$ and verification $R$ while the seller earns $P$, gains over base-only 8B sum to
+\[
+\begin{gathered}
+ \Delta W=\underbrace{(V\Delta q-P-R)}_{\text{buyer gain}}+
+          \underbrace{(P-\dc)}_{\text{seller gain}}=V\Delta q-\dc-R,\\[3pt]
+ \text{Fixed-fee welfare LP}\qquad \min_C R(C)
+ \quad \text{subject to}\quad P(C)+R(C)\le V\Delta q\quad\text{(buyer participation).}
+\end{gathered}
+\]
+The LP chooses bonus, test and audit rates making buyer honesty and direct $H$ optimal, as in \eqref{eq:lp}. All such offers yield the same quality and inference cost, so each dollar saved on verification adds a dollar to joint surplus. Still, the buyer pays $P+R$ and chooses 8B if its bill exceeds $V\Delta q$. At these tariffs and fees, verification costs \$1.26 when both offers deliver 70B, yet adds \$8.51 in joint surplus when the alternative is 8B.
+
+{\centering
+\textbf{Exhibit 3. Verification under the five-cent baseline}\par
+\noindent\begin{minipage}[c]{.66\linewidth}
+\includegraphics[width=\linewidth]{figures/welfare_frontier.pdf}
+\end{minipage}\hfill
+\begin{minipage}[c]{.32\linewidth}\small\raggedright
+At ten cents per pass, the buyer's cheapest offer costs \$7.45 per 1,000, including \$1.36 for verification. The welfare optimum pays larger bonuses, using the full \$11.625 budget but cutting verification to \$1.18. Joint surplus rises from \$8.42 to \$8.59.
+\end{minipage}\par}
+
+\textbf{When would the buyer sign?} At the five-cent cap, an unrestricted upfront transfer permits joint break-even at 1.685 cents per pass. With a fixed fee, entry requires 6.41 cents (fitted) or 12.60 (protected), with possible refusal at equality (Appendix~\appref{D}). Longer outputs or costlier checks can push entry above ten cents; shorter outputs bring the compute gap within the \$1.75 public ceiling (Appendix~\appref{I}). Field evaluation requires receipts, buyer values and observed routing.
+
+{\small
+\begin{thebibliography}{9}\setlength{\itemsep}{0pt}
+\bibitem{al} M. Akbarpour and S. Li. \href{https://doi.org/10.3982/ECTA15925}{Credible Auctions: A Trilemma}. \emph{Econometrica}, 88(2), 425--467, 2020.
+\bibitem{saig} E. Saig, T. Garbuz, A. D. Procaccia, I. Talgam-Cohen and J. Tucker-Foltz. \href{https://proceedings.mlr.press/v306/saig26a.html}{Adaptive Contracts for Cost-Effective AI Delegation}. ICML, PMLR 306, 107160--107192, 2026.
+\bibitem{cp} C. J. Clopper and E. S. Pearson. \href{https://doi.org/10.1093/biomet/26.4.404}{The Use of Confidence or Fiducial Limits Illustrated in the Case of the Binomial}. \emph{Biometrika}, 26(4), 404--413, 1934.
+\bibitem{bcb} T. Y. Zhuo et al. \href{https://proceedings.iclr.cc/paper_files/paper/2025/hash/a6a90bcc2aa470c3871b2d39a67d26e8-Abstract-Conference.html}{BigCodeBench: Benchmarking Code Generation with Diverse Function Calls and Complex Instructions}. ICLR, 2025.
+\bibitem{holm} B. Holmstr\"om. \href{https://www.jstor.org/stable/3003320}{Moral Hazard and Observability}. \emph{Bell Journal of Economics}, 10(1), 74--91, 1979.
+\bibitem{town} R. M. Townsend. \href{https://doi.org/10.1016/0022-0531(79)90031-0}{Optimal Contracts and Competitive Markets with Costly State Verification}. \emph{Journal of Economic Theory}, 21(2), 265--293, 1979.
+\bibitem{border} K. C. Border and J. Sobel. \href{https://doi.org/10.2307/2297481}{Samurai Accountant: A Theory of Auditing and Plunder}. \emph{Review of Economic Studies}, 54(4), 525--540, 1987.
+\bibitem{finkle} A. Finkle. \href{https://doi.org/10.1016/j.ijindorg.2004.12.001}{Relying on information acquired by a principal}. \emph{International Journal of Industrial Organization}, 23(3--4), 263--278, 2005.
+\bibitem{code} \emph{Who Checks the Buyer?} Accompanying replication code and inputs, \texttt{src/} and \texttt{data/}, 2026.
+\end{thebibliography}}
+\end{document}
